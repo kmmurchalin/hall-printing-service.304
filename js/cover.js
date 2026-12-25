@@ -30,10 +30,10 @@ function renderCovers(){
 // অর্ডারে যাওয়ার মতো কভার (Department বাছা আছে)
 function coverItems(){
   return covers.filter(c => c.dept).map(c => {
-    const price = COVER_COLORS[c.color], copies = copiesOf(c);
+    const price = disc(COVER_COLORS[c.color]), copies = copiesOf(c);
     return {
       printType: `Cover: ${c.dept} ${c.type} - ${c.color}`,
-      copies, pagesUsed: copies, price: price.toFixed(2), total: price * copies,
+      copies, pagesUsed: copies, price: price.toFixed(2), total: disc(COVER_COLORS[c.color] * copies),
       coverUrl: COVER_FILES[c.dept][c.type] || ''
     };
   });

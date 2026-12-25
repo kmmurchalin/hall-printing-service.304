@@ -93,11 +93,29 @@ function applySession(){
   if (s) custNameInput.value = shortName(s.name, s.phone);
   document.getElementById('phoneField').classList.toggle('hidden', true);
   // লগ ইন ছাড়া অর্ডারের ফর্ম বন্ধ
-  document.getElementById('loginGate').classList.toggle('hidden', !!s);
-  orderGrid.classList.toggle('locked', !s);
-  orderGrid.inert = !s;
+  document.getElementById('loginGate').classList.toggle('hidden', !!s || shopIsClosed);
+  document.getElementById('shopClosed').classList.toggle('hidden', !shopIsClosed);
+  orderGrid.classList.toggle('locked', !s || shopIsClosed);
+  orderGrid.inert = !s || shopIsClosed;
+  // ছাড় বদলালে সিলেক্টের লেখার দামও বদলায় (value একই থাকে)
+  filesList.querySelectorAll('select option[value]').forEach(o => {
+    const pt = PRINT_TYPES.find(p => p.value === o.value);
+    if (pt) o.textContent = discLabel(pt.value);
+  });
   recalcAll();
 }
+
+// প্রিন্টার বন্ধ কিনা সার্ভার থেকে জানা (অ্যাডমিন বন্ধ করলে অর্ডার আটকে যায়)
+let shopIsClosed = false;
+async function checkShop(){
+  try{
+    const r = await customerApi({action: 'shopStatus'});
+    if (r.status === 'ok' && r.closed !== shopIsClosed){ shopIsClosed = r.closed; applySession(); }
+  }catch(e){}
+}
+checkShop();
+setInterval(checkShop, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkShop(); });
 
 // Sheet-এ নাম বা পাসওয়ার্ড বদলেছে কিনা দেখা
 async function refreshSession(){
@@ -189,6 +207,7 @@ submitBtn.addEventListener('click', async () => {
     phone: normPhone(phoneText),
     amountPaid: getAmountPaid(),
     totalBill: currentTotal.toFixed(2),
+    discountPct: discountPct(),
     files: filesData.map((e, i) => ({
       printType: e.printType,
       copies: e.copies,
@@ -218,6 +237,18 @@ submitBtn.addEventListener('click', async () => {
       submitBtn.textContent = 'Submit Order →';
       resetForm();
       showSuccess(!!session, result.accountCreated);
+    } else if (result.code === 'SHOP_CLOSED') {
+      shopIsClosed = true; applySession();
+      submitBtn.textContent = 'Submit Order →';
+      setStatus('error', 'Our printer is currently closed. Ordering is paused. Please try again later.');
+    } else if (result.code === 'DISCOUNT_CHANGED') {
+      const cur = getSession();
+      if (cur) saveSession({token: cur.token, name: cur.name, phone: cur.phone, discount: result.discount});
+      lastOrder = { body: '', id: '' };
+      orderGrid.inert = false;
+      applySession();
+      submitBtn.textContent = 'Submit Order →';
+      setStatus('error', result.message || 'আপনার ছাড় বদলেছে। দাম নতুন করে দেখানো হয়েছে, আবার সাবমিট করুন।');
     } else if (result.code === 'BAD_SESSION' || result.code === 'LOGIN_REQUIRED') {
       clearSession(); custNameInput.value = '';
       applySession();

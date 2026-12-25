@@ -19,7 +19,7 @@ function analyzeColor(ctx, w, h){
 function optionsHTML(selectedValue){
   let html = `<option value="" disabled ${!selectedValue ? 'selected' : ''}>বেছে নিন</option>`;
   PRINT_TYPES.forEach(pt => {
-    html += `<option value="${esc(pt.value)}" ${pt.value === selectedValue ? 'selected' : ''}>${esc(pt.value)}</option>`;
+    html += `<option value="${esc(pt.value)}" ${pt.value === selectedValue ? 'selected' : ''}>${esc(discLabel(pt.value))}</option>`;
   });
   return html;
 }

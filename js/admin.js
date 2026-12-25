@@ -44,7 +44,30 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 }));
 
 /* ---------- Render ---------- */
+let shopSaving = false;
+function renderShop(){
+  const c = !!D.shopClosed;
+  $('shopBar').classList.toggle('closed', c);
+  $('shopState').textContent = c ? '🔴 প্রিন্টার বন্ধ' : '🟢 প্রিন্টার চালু';
+  $('shopHint').textContent = c ? 'কাস্টমার অর্ডার দিতে পারছে না' : 'কাস্টমার অর্ডার দিতে পারছে';
+  $('shopBtn').textContent = c ? 'চালু করুন' : 'বন্ধ করুন';
+  $('shopBtn').disabled = shopSaving;
+}
+$('shopBtn').addEventListener('click', async () => {
+  if (shopSaving) return;
+  const close = !D.shopClosed;
+  if (!confirm(close ? 'প্রিন্টার বন্ধ করবেন? কাস্টমাররা নতুন অর্ডার দিতে পারবে না।' : 'প্রিন্টার চালু করবেন? কাস্টমাররা আবার অর্ডার দিতে পারবে।')) return;
+  shopSaving = true; renderShop();
+  try{
+    const r = await api({action: 'setShop', closed: close});
+    if (r.status === 'ok'){ D = r.data; renderAll(); }
+    else alert(r.message || 'সমস্যা হয়েছে');
+  }catch(e){ alert('সংযোগে সমস্যা হয়েছে'); }
+  shopSaving = false; renderShop();
+});
+
 function renderAll(){
+  renderShop();
   $('updTime').textContent = 'আপডেট: ' + D.updated;
   renderSummary();
   renderPending();
@@ -270,7 +293,7 @@ function renderCustomers(){
     else if (c.balance < 0){ amt = tk(-c.balance); lbl = 'অগ্রিম'; cls = 'c-gold'; }
     else { amt = '৳0'; lbl = 'পরিশোধিত'; cls = 'c-ok'; }
     return `<div class="crow">
-      <div class="open-st" data-view="${esc(c.name)}" role="button" tabindex="0"><div class="cn">${esc(c.name)} ›</div><div class="cs">বিল ${tk(c.bill)} • পরিশোধ ${tk(c.paid)} • ${c.files} ফাইল</div></div>
+      <div class="open-st" data-view="${esc(c.name)}" role="button" tabindex="0"><div class="cn">${esc(c.name)} ›${c.discount ? ` <span class="dchip">−${esc(c.discount)}%</span>` : ''}</div><div class="cs">বিল ${tk(c.bill)} • পরিশোধ ${tk(c.paid)} • ${c.files} ফাইল</div></div>
       <div class="cb"><div class="amt ${cls}">${amt}</div><div class="lbl ${cls}">${lbl}</div></div>
       ${c.name === payName ? payFormHTML(c) : `<button class="btn-pay" data-name="${esc(c.name)}">টাকা জমা / এডিট</button>`}
     </div>`;
@@ -287,7 +310,7 @@ function renderDetail(c){
       ${c.name === payName ? `<div><div class="cn">${esc(c.name)}</div></div>${payFormHTML(c)}`
         : `<button class="btn-pay" data-name="${esc(c.name)}">টাকা জমা / এডিট</button>`}
     </div>`}
-    <div id="remindBox">${cached ? reminderHTML(viewCache.statement) : ''}</div>
+    <div id="remindBox">${cached ? extraHTML(viewCache.statement) : ''}</div>
     <div id="custStatement">${cached ? statementHTML(viewCache.statement) : loadingHTML('হিসাব আনা হচ্ছে…')}</div>`;
   updatePayPreview();
   if (!cached) loadStatement(c.name);
@@ -304,8 +327,40 @@ async function loadStatement(name){
   if (D !== data || viewName !== name) return;      // এর মধ্যে অন্য পেজে গেছে
   $('custStatement').innerHTML = error
     ? `<div class="st-empty">${esc(error)}</div>` : statementHTML(viewCache.statement);
-  $('remindBox').innerHTML = error ? '' : reminderHTML(viewCache.statement);
+  $('remindBox').innerHTML = error ? '' : extraHTML(viewCache.statement);
 }
+
+/* ---------- কাস্টমারের ছাড় (শতকরা) ---------- */
+function discountHTML(s){
+  if (s.owner || !s.phone) return '';
+  return `<div class="discbox">
+    <label for="discInput">ছাড় (%)</label>
+    <input type="text" id="discInput" inputmode="decimal" autocomplete="off" placeholder="0" value="${s.discount ? esc(s.discount) : ''}">
+    <button type="button" class="btn-disc" id="discSave" data-phone="${esc(s.phone)}" data-cname="${esc(s.name)}">সেভ</button>
+    <small id="discMsg">${s.discount ? 'এই কাস্টমার ' + esc(s.discount) + '% কম দামে অর্ডার দেয়' : 'ছাড় নেই, সাধারণ দাম'}</small>
+  </div>`;
+}
+function extraHTML(s){ return discountHTML(s) + reminderHTML(s); }
+
+let discSaving = false;
+$('list-customers').addEventListener('click', async e => {
+  const b = e.target.closest('#discSave');
+  if (!b || discSaving) return;
+  const raw = $('discInput').value.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace('%', '').trim();
+  const n = raw === '' ? 0 : Number(raw);
+  if (!isFinite(n) || n < 0 || n > 90) return $('discMsg').textContent = 'ছাড় ০ থেকে ৯০ এর মধ্যে লিখুন';
+  discSaving = true; b.disabled = true; $('discMsg').textContent = 'সেভ হচ্ছে…';
+  try{
+    const r = await api({action: 'setDiscount', phone: b.dataset.phone, value: n});
+    if (r.status === 'ok'){
+      if (viewCache && viewCache.statement) viewCache.statement.discount = r.discount;
+      const c = D.customers.find(x => x.name === b.dataset.cname);
+      if (c) c.discount = r.discount;
+      $('discMsg').textContent = r.discount ? 'সেভ হয়েছে ✓ এখন থেকে ' + r.discount + '% কম দাম' : 'সেভ হয়েছে ✓ ছাড় নেই';
+    } else $('discMsg').textContent = r.message === 'Unknown action' ? 'আগে নতুন Code.js টি deploy করুন' : (r.message || 'সমস্যা হয়েছে');
+  }catch(err){ $('discMsg').textContent = 'সংযোগে সমস্যা হয়েছে'; }
+  discSaving = false; b.disabled = false;
+});
 
 /* ---------- বাকি টাকার তাগাদা (শুধু বাকি থাকলে বাটন) ---------- */
 function reminderHTML(s){

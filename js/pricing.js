@@ -38,10 +38,10 @@ function recalcOne(entry){
   }
 
   if (pt.mode === 'flat'){
-    entry.total = pt.min * copies;
-    entry.price = pt.min;
+    entry.total = disc(pt.min * copies);
+    entry.price = disc(pt.min);
     entry.pageCountUsed = copies;
-    entry.badgeText = `Flat rate <b>৳${pt.min.toFixed(2)}/copy</b> — কোনো color scan লাগবে না`;
+    entry.badgeText = `Flat rate <b>৳${disc(pt.min).toFixed(2)}/copy</b> — কোনো color scan লাগবে না`;
     entry.ready = true;
     return;
   }
@@ -70,11 +70,11 @@ function recalcOne(entry){
   let subtotal = 0;
   units.forEach(p => { subtotal += pt.min + (pt.max - pt.min) * p; });
   const avgPercent = units.reduce((s,p) => s+p, 0) / units.length;
-  const avgPrice = subtotal / units.length;
+  const avgPrice = disc(subtotal / units.length);
 
   entry.badgeText = `Color Coverage: <b>${Math.round(avgPercent*100)}%</b> • <b>৳${avgPrice.toFixed(2)}</b>/${pt.unit} avg — ${units.length} ${pt.unit}${units.length>1?'s':''}`;
-  entry.total = subtotal * copies;
-  entry.price = subtotal;
+  entry.total = disc(subtotal * copies);
+  entry.price = disc(subtotal);
   entry.pageCountUsed = units.length * copies;
   entry.ready = true;
 }

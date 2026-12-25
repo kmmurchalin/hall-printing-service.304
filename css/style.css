@@ -259,3 +259,8 @@ footer{text-align:center; color:var(--text-dim); font-size:11px; margin-top:30px
 .lg-main{background:linear-gradient(135deg,var(--gold-1),var(--gold-3)); color:#241300;}
 .lg-alt{border:1px solid var(--line); color:var(--gold-1);}
 .order-grid.locked{opacity:.4; filter:grayscale(.4);}
+
+/* প্রিন্টার বন্ধ */
+.shop-closed{text-align:center; margin-bottom:14px; border:1px solid #c0392b;}
+.sc-title{font-weight:800; font-size:17px; color:#ff6b5e;}
+.sc-sub{font-size:13.5px; color:var(--text-lo); margin-top:6px;}
