@@ -6,8 +6,7 @@ const VIEWS = ['signup', 'login', 'password', 'account', 'deposit'];
 let loadSeq = 0;
 const forgotNames = {};      // ফোন নম্বর → Sheet থেকে আনা নাম (ভুলে যাওয়া পাসওয়ার্ডের জন্য)
 
-// PC-র নতুন লগ ইন পেজে সব লেখা ইংরেজিতে
-const pcMedia = matchMedia('(min-width: 99999px)')   // PC নতুন ডিজাইন এখন বন্ধ; চালু করতে 900px করুন (css/pclogin.css, css/pcadmin.css-ও);
+// লগ ইন পেজের (ফোন ও PC) সব লেখা ইংরেজিতে
 const EN = {
   'সঠিক ফোন নম্বর দিন (01XXXXXXXXX)': 'Enter a valid phone number (01XXXXXXXXX)',
   'পাসওয়ার্ড দিন': 'Enter your password',
@@ -20,7 +19,7 @@ const EN = {
   'সার্ভার আপডেট হয়নি': 'Server not updated',
   'সমস্যা হয়েছে': 'Something went wrong'
 };
-const tr = text => (pcMedia.matches && document.body.classList.contains('pc-login') && EN[text]) || text;
+const tr = text => (document.body.classList.contains('lg') && EN[text]) || text;
 
 function setMsg(el, text, kind){ el.textContent = tr(text || ''); el.className = 'msg' + (kind ? ' ' + kind : ''); }
 
@@ -34,7 +33,7 @@ function route(){
 
   VIEWS.forEach(v => $(v + 'View').classList.toggle('hidden', v !== view));
   document.querySelector('.wrap').classList.toggle('wide', view === 'account');
-  document.body.classList.toggle('pc-login', view === 'login');     // PC-র নতুন লগ ইন ডিজাইন
+  document.body.classList.toggle('lg', view === 'login');     // নতুন লগ ইন ডিজাইন
   document.querySelectorAll('.msg').forEach(m => setMsg(m, ''));
   pcNote('');
   document.querySelectorAll('form').forEach(f => f.reset());
@@ -155,7 +154,7 @@ $('liPhone').addEventListener('input', () => {
   if (phone) fetchName(phone);
 });
 
-// PC-তে "First time password" লেখার জায়গায় বার্তা দেখানো হয়
+// "First time password" লেখার জায়গায় বার্তা দেখানো হয় (লাল লেখা)
 function pcNote(text){
   const box = $('pcNote');
   box.textContent = text || '';
@@ -167,14 +166,13 @@ function forgotClick(e){
   const phone = normPhone($('liPhone').value);
   if (!phone){
     e.preventDefault();
-    if (link.id === 'pcForgot') pcNote('First enter your WhatsApp number, then click');
-    else loginMsg('আগে উপরের ঘরে আপনার ফোন নম্বর লিখুন (01XXXXXXXXX)', 'err');
+    pcNote('First enter your WhatsApp number, then click');
     $('liPhone').focus();
     return;
   }
   const item = fetchName(phone);
   if (item.done){
-    if (item.missing){ e.preventDefault(); return link.id === 'pcForgot' ? pcNote(EN[NO_ACCOUNT_TEXT]) : loginMsg(NO_ACCOUNT_TEXT, 'err'); }
+    if (item.missing){ e.preventDefault(); return pcNote(EN[NO_ACCOUNT_TEXT]); }
     loginMsg(''); pcNote('');
     link.href = forgotURL(phone, item.name);
     return;
@@ -188,35 +186,27 @@ function forgotClick(e){
     if (item.missing){
       if (tab) tab.close();
       loginMsg('');
-      return link.id === 'pcForgot' ? pcNote(EN[NO_ACCOUNT_TEXT]) : loginMsg(NO_ACCOUNT_TEXT, 'err');
+      return pcNote(EN[NO_ACCOUNT_TEXT]);
     }
     loginMsg(''); pcNote('');
     const url = forgotURL(phone, item.name);
     if (tab) tab.location.href = url; else location.href = url;
   });
 }
-$('forgotLink').addEventListener('click', forgotClick);
 $('pcForgot').addEventListener('click', forgotClick);
 $('liPhone').addEventListener('input', () => pcNote(''));
 
-// PC-র লগ ইন: পাসওয়ার্ড দেখানো, Help লিংক, PC/ফোন অনুযায়ী লেখা
-$('pcHelp').href = `https://wa.me/${WHATSAPP_NUMBER}`;
+// পাসওয়ার্ড দেখানো
 $('eyeBtn').addEventListener('click', () => {
   const show = $('liPass').type === 'password';
   $('liPass').type = show ? 'text' : 'password';
   $('eyeBtn').classList.toggle('on', show);
+  $('eyeBtn').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
 });
-function setPlaceholders(){
-  $('liPhone').placeholder = pcMedia.matches ? 'Phone Number' : '01XXXXXXXXX';
-  $('liPass').placeholder = pcMedia.matches ? 'Password' : 'পাসওয়ার্ড';
-}
-pcMedia.addEventListener('change', setPlaceholders);
-setPlaceholders();
 
 $('reloadBtn').addEventListener('click', loadAccount);
 window.addEventListener('hashchange', route);
 route();
-
 /* ---------- bKash টাকা জমা ---------- */
 const DEP_STATUS = {pending: ['⏳ যাচাই চলছে', 'wait'], approved: ['✓ জমা হয়েছে', 'ok'], rejected: ['✗ বাতিল', 'no']};
 

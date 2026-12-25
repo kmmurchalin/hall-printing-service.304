@@ -1,0 +1,98 @@
+/* শুধু লগ ইন পেজ (#login) — body.lg থাকলে চালু। অন্য পেজ/ভিউ অপরিবর্তিত */
+.lgbar,.lgfoot{display:none}
+body.lg{padding-left:0!important; background:#d9dde6; font-family:'Arimo','Inter',sans-serif; color:#1b1f2a;
+  min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; overflow-x:hidden;
+  --u:min(calc(100vw / 1536), calc(100dvh / 1024));}
+body.lg .menu-btn,body.lg .drawer,body.lg .drawer-shade,body.lg .wrap>h1{display:none!important}
+body.lg .lgbar{display:flex; align-items:center; justify-content:space-between; background:#e4e7ee;
+  padding:12px 16px; box-shadow:0 1px 0 #cfd3dd}
+body.lg .lgbrand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; color:#16213a; text-decoration:none}
+body.lg .lgbrand svg{width:26px; height:28px; fill:#16213a}
+body.lg .lgadmin{display:flex; align-items:center; gap:6px; background:#fff; color:#16213a; text-decoration:none;
+  border:1px solid #c9cdd8; border-radius:999px; padding:7px 14px; font-weight:700; font-size:14px}
+body.lg .lgadmin svg{width:16px; height:16px; fill:#16213a}
+body.lg .wrap{flex:1; max-width:none; width:100%; padding:0 14px 14px; display:flex; align-items:center; justify-content:center}
+body.lg #loginView{width:100%; max-width:400px; margin:0; padding:0; background:#fff; border:0; border-radius:18px;
+  box-shadow:0 8px 28px rgba(30,40,70,.14); overflow:hidden; display:block}
+body.lg #loginView.hidden{display:none}
+/* visual — ফোনে ছোট ব্যানার */
+body.lg .visual{background:linear-gradient(rgba(14,26,56,.82),rgba(14,26,56,.82)),url(../assets/images/hero.jpg) center/cover;
+  color:#fff; padding:14px 18px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px}
+body.lg .visual>svg{width:34px; height:36px; fill:#fff}
+body.lg .visual h2{margin:0; font-size:18px; line-height:1.15; font-weight:700; color:#fff}
+body.lg .visual .tag{margin:0; width:100%; font-size:13px; opacity:.9}
+body.lg .visual ul{display:none}
+body.lg .formcol{padding:16px 20px 20px; display:flex; flex-direction:column; align-items:stretch}
+body.lg .users{width:40px; height:30px; fill:#16213a; align-self:center}
+body.lg .formcol h3{margin:6px 0 2px; text-align:center; font-size:24px; font-weight:700; color:#16213a}
+body.lg .sub{margin:0 0 14px; text-align:center; font-size:14px; color:#5b6172}
+body.lg .field{position:relative; display:flex; align-items:center; margin-bottom:12px}
+body.lg .field>svg{position:absolute; left:14px; width:18px; height:18px; fill:#6b7080; pointer-events:none}
+body.lg .field input{width:100%; height:48px; margin:0; padding:0 46px 0 44px; font:inherit; font-size:16px; color:#16213a;
+  background:#fff; border:1.5px solid #c9cdd8; border-radius:10px; outline:0}
+body.lg .field input:focus{border-color:#16213a}
+body.lg .eye{position:absolute; right:8px; width:34px; height:34px; display:flex!important; align-items:center; justify-content:center;
+  background:none; border:0; color:#6b7080; cursor:pointer; padding:0}
+body.lg .eye svg{width:22px; height:22px; fill:none}
+body.lg .eye .slash{display:none}
+body.lg .eye.on .slash{display:block}
+body.lg .pcrow{display:flex!important; justify-content:space-between; align-items:center; gap:8px; margin:0 0 14px; font-size:13px; color:#5b6172}
+body.lg .pcrow b{color:#16213a}
+body.lg .pcrow a{color:#16213a; font-weight:700; text-decoration:none; white-space:nowrap}
+body.lg .pcnote{display:none; color:#d12b2b; font-weight:700}
+body.lg .pcrow.note .pchint,body.lg .pcrow.note a{display:none}
+body.lg .pcrow.note .pcnote{display:block}
+body.lg .btn-main{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:50px; margin:0;
+  background:#93959c; color:#fff; border:0; border-radius:10px; font:inherit; font-size:17px; font-weight:700; cursor:pointer; box-shadow:none}
+body.lg .btn-main svg{width:20px; height:20px}
+body.lg .btn-main:hover{background:#7d7f87}
+body.lg .msg{min-height:18px; margin:8px 0 0; text-align:center; font-size:13px}
+body.lg .or{display:flex; align-items:center; gap:10px; margin:6px 0 10px; color:#6b7080; font-size:14px}
+body.lg .or::before,body.lg .or::after{content:''; flex:1; height:1px; background:#d3d6df}
+body.lg .signup-btn{display:flex; align-items:center; justify-content:center; gap:8px; height:48px; border:1.5px solid #16213a;
+  border-radius:10px; color:#16213a; font-weight:700; font-size:16px; text-decoration:none; background:#fff}
+body.lg .signup-btn svg{width:18px; height:18px; fill:#16213a}
+
+/* PC: ১৫৩৬×১০২৪ ফ্রেম --u দিয়ে স্কেল, স্ক্রল ছাড়াই এক স্ক্রিনে */
+@media (min-width:900px){
+  body.lg{height:100vh; height:100dvh; overflow:hidden}
+  body.lg .lgbar{height:calc(86*var(--u)); padding:0 calc(60*var(--u))}
+  body.lg .lgbrand{font-size:calc(28*var(--u)); gap:calc(14*var(--u))}
+  body.lg .lgbrand svg{width:calc(38*var(--u)); height:calc(40*var(--u))}
+  body.lg .lgadmin{font-size:calc(20*var(--u)); padding:calc(10*var(--u)) calc(24*var(--u)); gap:calc(8*var(--u))}
+  body.lg .lgadmin svg{width:calc(22*var(--u)); height:calc(22*var(--u))}
+  body.lg .wrap{padding:0}
+  body.lg #loginView{max-width:none; width:calc(1180*var(--u)); height:calc(700*var(--u)); display:grid;
+    grid-template-columns:42% 58%; border-radius:calc(26*var(--u))}
+  body.lg #loginView.hidden{display:none}
+  body.lg .visual{display:flex; flex-direction:column; align-items:flex-start; justify-content:center; flex-wrap:nowrap;
+    padding:0 calc(50*var(--u)); gap:0}
+  body.lg .visual>svg{width:calc(70*var(--u)); height:calc(74*var(--u)); margin-bottom:calc(24*var(--u))}
+  body.lg .visual h2{font-size:calc(46*var(--u)); line-height:1.12}
+  body.lg .visual .tag{font-size:calc(22*var(--u)); margin:calc(14*var(--u)) 0 calc(34*var(--u))}
+  body.lg .visual ul{display:block; list-style:none; margin:0; padding:0}
+  body.lg .visual li{display:flex; align-items:center; gap:calc(14*var(--u)); font-size:calc(20*var(--u)); margin-bottom:calc(18*var(--u))}
+  body.lg .visual li svg{width:calc(26*var(--u)); height:calc(26*var(--u)); fill:none; stroke:#fff; stroke-width:2; stroke-linejoin:round}
+  body.lg .formcol{padding:0 calc(90*var(--u)); justify-content:center}
+  body.lg .users{width:calc(56*var(--u)); height:calc(42*var(--u))}
+  body.lg .formcol h3{font-size:calc(36*var(--u)); margin:calc(8*var(--u)) 0 calc(4*var(--u))}
+  body.lg .sub{font-size:calc(18*var(--u)); margin-bottom:calc(26*var(--u))}
+  body.lg .field{margin-bottom:calc(18*var(--u))}
+  body.lg .field>svg{left:calc(18*var(--u)); width:calc(22*var(--u)); height:calc(22*var(--u))}
+  body.lg .field input{height:calc(62*var(--u)); font-size:calc(20*var(--u)); padding:0 calc(56*var(--u)); border-radius:calc(12*var(--u))}
+  body.lg .eye{right:calc(10*var(--u)); width:calc(44*var(--u)); height:calc(44*var(--u))}
+  body.lg .eye svg{width:calc(28*var(--u)); height:calc(28*var(--u))}
+  body.lg .pcrow{font-size:calc(17*var(--u)); margin-bottom:calc(22*var(--u))}
+  body.lg .btn-main{height:calc(64*var(--u)); font-size:calc(22*var(--u)); border-radius:calc(12*var(--u))}
+  body.lg .btn-main svg{width:calc(26*var(--u)); height:calc(26*var(--u))}
+  body.lg .msg{min-height:calc(24*var(--u)); font-size:calc(16*var(--u)); margin-top:calc(8*var(--u))}
+  body.lg .or{font-size:calc(18*var(--u)); margin:calc(4*var(--u)) 0 calc(10*var(--u))}
+  body.lg .signup-btn{height:calc(60*var(--u)); font-size:calc(20*var(--u)); border-radius:calc(12*var(--u))}
+  body.lg .signup-btn svg{width:calc(22*var(--u)); height:calc(22*var(--u))}
+  body.lg .lgfoot{display:flex; align-items:center; justify-content:center; gap:calc(40*var(--u)); height:calc(110*var(--u));
+    font-family:'Dancing Script',cursive; font-size:calc(28*var(--u)); color:#3a4157; text-align:center}
+  body.lg .lgfoot p{margin:0}
+  body.lg .lgfoot span{width:1px; height:calc(40*var(--u)); background:#aeb3c1}
+}
+/* ছোট উচ্চতার ফোনে ব্যানারের বর্ণনা কমানো */
+@media (max-width:899px) and (max-height:700px){ body.lg .visual .tag{display:none} body.lg .sub{margin-bottom:8px} }
