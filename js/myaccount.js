@@ -17,6 +17,8 @@ const EN = {
   'সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।': 'Connection problem. Please try again.',
   'এই নম্বরে কোনো অ্যাকাউন্ট নেই': 'No account found with this number',
   'সার্ভার আপডেট হয়নি': 'Server not updated',
+  'নাম লিখুন': 'Enter your name',
+  'এই নম্বরে অ্যাকাউন্ট আছে, লগ ইন করুন': 'An account already exists with this number. Please log in.',
   'সমস্যা হয়েছে': 'Something went wrong'
 };
 const tr = text => (document.body.classList.contains('lg') && EN[text]) || text;
@@ -33,7 +35,7 @@ function route(){
 
   VIEWS.forEach(v => $(v + 'View').classList.toggle('hidden', v !== view));
   document.querySelector('.wrap').classList.toggle('wide', view === 'account');
-  document.body.classList.toggle('lg', view === 'login');     // নতুন লগ ইন ডিজাইন
+  document.body.classList.toggle('lg', view === 'login' || view === 'signup');     // নতুন লগ ইন ডিজাইন
   document.querySelectorAll('.msg').forEach(m => setMsg(m, ''));
   pcNote('');
   document.querySelectorAll('form').forEach(f => f.reset());

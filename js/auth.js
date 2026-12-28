@@ -5,15 +5,14 @@
 let PIN = '';
 
 /* ---------- Login ---------- */
-// PC-র নতুন লগ ইন পেজে বার্তা ইংরেজিতে
+// লগ ইন পেজে বার্তা ইংরেজিতে
 const AD_EN = {
   'চেক করা হচ্ছে…': 'Checking…',
   'ভুল হয়েছে': 'Something went wrong',
   'সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।': 'Connection problem. Please try again.',
   'PIN ভুল হয়েছে': 'Wrong password'
 };
-const adMedia = matchMedia('(min-width: 99999px)')   // PC নতুন ডিজাইন এখন বন্ধ; চালু করতে 900px করুন (css/pclogin.css, css/pcadmin.css-ও);
-function setLoginMsg(t, err){ const m = $('loginMsg'); m.textContent = (adMedia.matches && AD_EN[t]) || t || ''; m.className = 'msg' + (err ? ' err' : ''); }
+function setLoginMsg(t, err){ const m = $('loginMsg'); m.textContent = AD_EN[t] || t || ''; m.className = 'msg' + (err ? ' err' : ''); }
 
 // কাস্টমার লগইন থাকলে অ্যাডমিনে ঢোকা যাবে না: আগে লগ আউট করতে হবে
 function blockedByCustomer(){
@@ -80,9 +79,16 @@ window.addEventListener('storage', e => { if (e.key === 'hp_session') blockedByC
   if (saved) login(saved);
 })();
 
-$('adHelp').href = `https://wa.me/${WHATSAPP_NUMBER}`;
 $('adEye').addEventListener('click', () => {
   const show = $('pinInput').type === 'password';
   $('pinInput').type = show ? 'text' : 'password';
   $('adEye').classList.toggle('on', show);
 });
+
+// লগ ইন দেখা গেলে নতুন ডিজাইন (body.lg), অ্যাপ দেখা গেলে বন্ধ
+(function(){
+  const box = $('loginView');
+  const sync = () => document.body.classList.toggle('lg', !box.classList.contains('hidden'));
+  new MutationObserver(sync).observe(box, {attributes: true, attributeFilter: ['class']});
+  sync();
+})();
